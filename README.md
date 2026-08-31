@@ -1,3 +1,5 @@
+> **MegaJarvis fork operators:** see [`docs/MEGAJARVIS_WATCHDOG.md`](docs/MEGAJARVIS_WATCHDOG.md) for the production-package build, protected ADB protocol and recovery policy.
+
 <div align="center">
 
  <a href="https://github.com/Trooped/QuickBars">
