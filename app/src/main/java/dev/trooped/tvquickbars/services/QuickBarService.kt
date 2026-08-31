@@ -40,6 +40,7 @@ import dev.trooped.tvquickbars.ha.ConnectionState
 import dev.trooped.tvquickbars.ha.HomeAssistantClient
 import dev.trooped.tvquickbars.ha.HomeAssistantListener
 import dev.trooped.tvquickbars.persistence.QuickBarManager
+import dev.trooped.tvquickbars.persistence.AppPrefs
 import dev.trooped.tvquickbars.persistence.SavedEntitiesManager
 import dev.trooped.tvquickbars.persistence.SecurePrefsManager
 import dev.trooped.tvquickbars.persistence.TriggerKeyManager
@@ -68,6 +69,7 @@ import dev.trooped.tvquickbars.camera.CameraRequest
 import dev.trooped.tvquickbars.data.TriggerKey
 import dev.trooped.tvquickbars.notification.NotificationController
 import dev.trooped.tvquickbars.notification.NotificationSpec
+import dev.trooped.tvquickbars.watchdog.KeyEventDeduplicator
 
 /**
  * QuickBarService Class
@@ -116,6 +118,7 @@ import dev.trooped.tvquickbars.notification.NotificationSpec
  * @property haClient The active connection to Home Assistant.
  */
 class QuickBarService : AccessibilityService(), HomeAssistantListener {
+    private val keyEventDeduplicator = KeyEventDeduplicator()
 
     // ───── Coroutines / lifetime ───────────────────────────────────────────────────
 
@@ -449,6 +452,20 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
         super.onServiceConnected()
         isRunning = true
         serviceInstance = this
+
+        // Accessibility binding is the one lifecycle Android reliably recreates
+        // after memory pressure. Use it to invisibly restore the independent HA
+        // foreground listener whenever persistent mode is enabled.
+        if (AppPrefs.isPersistentConnectionEnabled(this)) {
+            val connectionIntent = Intent(applicationContext, HAConnectionService::class.java)
+                .setAction(HAConnectionService.ACTION_WATCHDOG_REPAIR)
+            try {
+                ContextCompat.startForegroundService(applicationContext, connectionIntent)
+            } catch (error: Throwable) {
+                Log.e("QuickBarService", "Unable to restore persistent HA connection", error)
+            }
+        }
+
         if (!quickBarLifecycleCreated) {
             quickBarLifecycleOwner.create()
             quickBarLifecycleCreated = true
@@ -524,6 +541,17 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
     override fun onKeyEvent(event: KeyEvent?): Boolean {
         // 0) Sanity
         val keyCodeRaw = event?.keyCode ?: return super.onKeyEvent(event)
+        if (keyEventDeduplicator.shouldConsume(
+                deviceId = event.deviceId,
+                keyCode = keyCodeRaw,
+                action = event.action,
+                eventTime = event.eventTime,
+                repeatCount = event.repeatCount,
+            )
+        ) {
+            Log.w("QuickBarService", "Suppressing duplicate key delivery: $keyCodeRaw")
+            return true
+        }
         val keyCode = normalizeConfirm(keyCodeRaw)
 
         // 1) Overlay visible?

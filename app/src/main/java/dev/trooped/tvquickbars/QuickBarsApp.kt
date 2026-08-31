@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import com.revenuecat.purchases.CustomerInfo
 import com.revenuecat.purchases.Purchases
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
  * Does not change app navigation flow - SetupActivity will still be the first screen shown.
  */
 class QuickBarsApp : Application(), Application.ActivityLifecycleCallbacks {
+    private var revenueCatConfigured = false
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var currentActivity: Activity? = null
 
@@ -55,14 +57,18 @@ class QuickBarsApp : Application(), Application.ActivityLifecycleCallbacks {
         //clearHaCredentials()
         //IntegrationPrefs.clearPairing(ctx = this)
 
-        Purchases.configure(
-            PurchasesConfiguration.Builder(this, BuildConfig.REVENUECAT_API_KEY).build()
-        )
-
-        Purchases.sharedInstance.updatedCustomerInfoListener =
-            UpdatedCustomerInfoListener { info: CustomerInfo ->
-                PlusStatusManager.update(info)
-            }
+        if (BuildConfig.REVENUECAT_API_KEY.isNotBlank()) {
+            Purchases.configure(
+                PurchasesConfiguration.Builder(this, BuildConfig.REVENUECAT_API_KEY).build()
+            )
+            revenueCatConfigured = true
+            Purchases.sharedInstance.updatedCustomerInfoListener =
+                UpdatedCustomerInfoListener { info: CustomerInfo ->
+                    PlusStatusManager.update(info)
+                }
+        } else {
+            Log.i("QuickBarsApp", "RevenueCat disabled: no API key in this build")
+        }
 
         AppIdProvider.ensure(applicationContext) // Create a QuickBars ID instance
     }
@@ -74,7 +80,9 @@ class QuickBarsApp : Application(), Application.ActivityLifecycleCallbacks {
     }
 
     override fun onTerminate() {
-        Purchases.sharedInstance.updatedCustomerInfoListener = null
+        if (revenueCatConfigured) {
+            Purchases.sharedInstance.updatedCustomerInfoListener = null
+        }
         super.onTerminate()
     }
 

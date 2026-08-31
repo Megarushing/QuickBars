@@ -16,6 +16,7 @@ class QuickBarsOpenHandler : dev.trooped.tvquickbars.ha.ws.WsHandler {
 
     @OptIn(UnstableApi::class)
     override fun handle(event: JSONObject, ctx: HaClientBridge) {
+        Log.i(TAG, "Received quickbars.open event")
         val context = ctx.getContext()
         if (context == null) {
             androidx.media3.common.util.Log.w(TAG, "Cannot handle notification event: Context is not available.")

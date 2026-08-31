@@ -37,6 +37,14 @@ import kotlinx.coroutines.launch
  */
 class HAConnectionService : LifecycleService() {
 
+    companion object {
+        const val ACTION_WATCHDOG_REPAIR = "dev.trooped.tvquickbars.action.WATCHDOG_REPAIR_CONNECTION"
+
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val channelId = "haquickbars_bg"
     private val notifId = 42
@@ -66,6 +74,7 @@ class HAConnectionService : LifecycleService() {
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         makeChannel()
 
 
@@ -93,13 +102,22 @@ class HAConnectionService : LifecycleService() {
     override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
         Log.d("HAConnection", "Service starting, BackgroundManager running: ${BackgroundHaConnectionManager.isRunning()}")
         super.onStartCommand(intent, flags, startId)
-        BackgroundHaConnectionManager.start(this)
+        if (intent?.action == ACTION_WATCHDOG_REPAIR) {
+            scope.launch {
+                BackgroundHaConnectionManager.stop()
+                delay(300)
+                BackgroundHaConnectionManager.start(applicationContext)
+            }
+        } else {
+            BackgroundHaConnectionManager.start(this)
+        }
         // Stay up – if killed, system restarts us
         return START_STICKY
     }
 
     override fun onDestroy() {
         Log.d("HAConnection", "Service being destroyed, shutting down background connection")
+        isRunning = false
 
         serviceMonitorJob.cancel()
 

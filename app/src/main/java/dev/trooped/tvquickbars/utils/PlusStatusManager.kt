@@ -1,30 +1,22 @@
 package dev.trooped.tvquickbars.utils
 
-
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
-import android.os.Build
 import android.util.Log
-import android.widget.Toast
 import com.revenuecat.purchases.CustomerInfo
-import com.revenuecat.purchases.Purchases
-import com.revenuecat.purchases.getCustomerInfoWith
+import dev.trooped.tvquickbars.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.UUID
-import androidx.core.content.edit
 
-/**
- * PlusStatusManager
- * This object determines the plus status of an object during runtime.
- */
+/** Runtime source of truth for QuickBars Plus entitlement. */
 object PlusStatusManager {
-    private val _isPlus = MutableStateFlow(false)
+    // Master owns Plus through the Play build. A separately signed local build
+    // cannot query Play Billing, so preserve that entitlement only for the
+    // explicitly branded MegaJarvis variants.
+    private val _isPlus = MutableStateFlow(BuildConfig.MEGAJARVIS_BUILD)
     val isPlus = _isPlus.asStateFlow()
 
     fun update(info: CustomerInfo) {
-        _isPlus.value = info.entitlements["plus"]?.isActive == true
+        _isPlus.value = BuildConfig.MEGAJARVIS_BUILD ||
+            info.entitlements["plus"]?.isActive == true
         Log.d("PlusStatus", "Entitlement refresh → isPlus=${_isPlus.value}")
     }
 }

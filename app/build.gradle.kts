@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,6 +17,7 @@ android {
         versionCode = 25
         versionName = "1.3.3"
         buildConfigField("String", "REVENUECAT_API_KEY", findProperty("REVENUECAT_API_KEY") as String? ?: "\"\"")
+        buildConfigField("boolean", "MEGAJARVIS_BUILD", "false")
     }
 
     signingConfigs {
@@ -36,6 +39,16 @@ android {
                 }
             }
         }
+
+        create("megajarvis") {
+            val propertiesFile = file(System.getProperty("user.home") + "/.config/quickbars-mj/signing.properties")
+            require(propertiesFile.exists()) { "Missing MegaJarvis signing properties: $propertiesFile" }
+            val properties = Properties().apply { propertiesFile.inputStream().use(::load) }
+            storeFile = file(properties.getProperty("storeFile"))
+            storePassword = properties.getProperty("storePassword")
+            keyAlias = properties.getProperty("keyAlias")
+            keyPassword = properties.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
@@ -54,6 +67,18 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".profileable"
         }
+
+        create("megajarvis") {
+            initWith(getByName("debug"))
+            // Intentionally replaces the Play Store package. A side-by-side
+            // accessibility service can register duplicate key listeners.
+            applicationIdSuffix = ""
+            versionNameSuffix = "-mj.1"
+            signingConfig = signingConfigs.getByName("megajarvis")
+            isDebuggable = false
+            buildConfigField("boolean", "MEGAJARVIS_BUILD", "true")
+            resValue("string", "app_name_short", "QuickBars MJ")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -69,9 +94,15 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
     implementation(libs.androidx.navigation.runtime.android)
     val composeBom = platform("androidx.compose:compose-bom:2025.09.01")
     implementation(composeBom)

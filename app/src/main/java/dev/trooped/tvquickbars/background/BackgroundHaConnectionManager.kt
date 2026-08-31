@@ -86,6 +86,11 @@ object BackgroundHaConnectionManager : HomeAssistantListener {
 
     fun isRunning() = running
 
+    fun isConnected(): Boolean = client?.isConnected() == true
+
+    fun getConnectionState(): ConnectionState =
+        client?.connectionState?.value ?: ConnectionState.Disconnected
+
     fun getClient(): HomeAssistantClient? = client
 
     fun start(context: Context) {

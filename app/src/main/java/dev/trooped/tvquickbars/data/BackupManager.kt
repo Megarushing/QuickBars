@@ -226,6 +226,23 @@ class BackupManager(private val context: Context) {
         }
     }
 
+    /** Restore all portable configuration from an ADB-watchdog supplied JSON backup. */
+    suspend fun restoreFromJson(rawJson: String): Boolean {
+        val backupData = try {
+            gson.fromJson(normalizeBackupJson(rawJson), BackupData::class.java)
+        } catch (error: Throwable) {
+            Log.e("BackupManager", "Unable to parse watchdog backup", error)
+            return false
+        }
+        if (!validateBackup(backupData)) return false
+        return restoreFromBackup(
+            backupData = backupData,
+            restoreEntities = backupData.entities != null,
+            restoreQuickBars = backupData.quickBars != null,
+            restoreTriggerKeys = backupData.triggerKeys != null,
+        )
+    }
+
     fun validateBackup(backupData: BackupData): Boolean {
         Log.d("BackupManager", "Validating backup: version=${backupData.backupVersion}")
 

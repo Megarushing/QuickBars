@@ -118,11 +118,25 @@
         </service>
 
 
-        <!-- Always-on HA connection (small, persistent foreground notification) -->
+        <!-- Always-on HA connection. Exported only to privileged ADB/system callers. -->
         <service
             android:name=".services.HAConnectionService"
-            android:exported="false"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
             android:foregroundServiceType="dataSync" />
+
+        <!-- Stable shell protocol for watchdog status, repair and first-time configuration. -->
+        <receiver
+            android:name=".watchdog.WatchdogReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="dev.trooped.tvquickbars.action.WATCHDOG_STATUS" />
+                <action android:name="dev.trooped.tvquickbars.action.WATCHDOG_RECOVER" />
+                <action android:name="dev.trooped.tvquickbars.action.WATCHDOG_CONFIGURE" />
+                <action android:name="dev.trooped.tvquickbars.action.WATCHDOG_IMPORT" />
+            </intent-filter>
+        </receiver>
 
         <!-- Start service at boot if the setting is enabled -->
         <receiver

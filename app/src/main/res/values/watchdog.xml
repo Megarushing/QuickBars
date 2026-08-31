@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Public protocol constants consumed by the Home Assistant ADB watchdog. -->
+    <integer name="watchdog_protocol_version">1</integer>
+    <integer name="watchdog_foreground_notification_id">42</integer>
+    <string name="watchdog_status_action" translatable="false">dev.trooped.tvquickbars.action.WATCHDOG_STATUS</string>
+    <string name="watchdog_recover_action" translatable="false">dev.trooped.tvquickbars.action.WATCHDOG_RECOVER</string>
+    <string name="watchdog_configure_action" translatable="false">dev.trooped.tvquickbars.action.WATCHDOG_CONFIGURE</string>
+    <string name="watchdog_import_action" translatable="false">dev.trooped.tvquickbars.action.WATCHDOG_IMPORT</string>
+    <string name="watchdog_notification_channel_id" translatable="false">haquickbars_bg</string>
+</resources>
