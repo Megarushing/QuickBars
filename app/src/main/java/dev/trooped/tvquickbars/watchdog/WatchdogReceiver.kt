@@ -82,7 +82,7 @@ class WatchdogReceiver : BroadcastReceiver() {
             .map { it.keyCode }
             .distinct()
             .sorted()
-        val triggersEnabled = context.getSharedPreferences("quickbars_failsafe", Context.MODE_PRIVATE)
+        val triggersEnabled = context.getSharedPreferences("quickbar_prefs", Context.MODE_PRIVATE)
             .getBoolean("trigger_keys_enabled", true)
 
         return WatchdogSnapshot(
