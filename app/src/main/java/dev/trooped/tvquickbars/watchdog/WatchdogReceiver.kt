@@ -25,6 +25,10 @@ class WatchdogReceiver : BroadcastReceiver() {
         when (intent.action) {
             context.getString(R.string.watchdog_status_action) -> resultData = snapshot(context).encode()
             context.getString(R.string.watchdog_recover_action) -> {
+                if (intent.hasExtra(EXTRA_PERSISTENT)) {
+                    AppPrefs.setPersistentConnectionEnabled(
+                        context, intent.getBooleanExtra(EXTRA_PERSISTENT, true))
+                }
                 val serviceIntent = Intent(context, HAConnectionService::class.java)
                     .setAction(HAConnectionService.ACTION_WATCHDOG_REPAIR)
                 ContextCompat.startForegroundService(context, serviceIntent)
@@ -110,5 +114,6 @@ class WatchdogReceiver : BroadcastReceiver() {
         const val EXTRA_HA_TOKEN = "ha_token"
         const val EXTRA_BACKUP_JSON = "backup_json"
         const val EXTRA_BACKUP_JSON_B64 = "backup_json_b64"
+        const val EXTRA_PERSISTENT = "persistent"
     }
 }
