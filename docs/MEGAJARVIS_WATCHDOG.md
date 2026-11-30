@@ -28,6 +28,8 @@ adb shell settings put global force_allow_on_external 1
 adb shell dumpsys package dev.trooped.tvquickbars | grep dataDir   # must be /data/user/0/...
 ```
 
+Status reports `storage=internal|external` (from `ApplicationInfo.storageUuid`); a watchdog that sees `storage=external` runs `pm move-package dev.trooped.tvquickbars internal`. A manifest `installLocation` cannot enforce this: `force_allow_on_external=1` overrides it.
+
 If `dataDir` is under `/mnt/expand`, run `adb shell pm move-package dev.trooped.tvquickbars internal`: the internal data comes back (seen twice on the bedroom Shield, 2026-11-30).
 
 ## Protected shell protocol

@@ -34,6 +34,8 @@ class WatchdogSnapshotTest {
         assertEquals("226,227", json.getString("configured_trigger_key_codes"))
         assertEquals("connected", json.getString("ha_connection_state"))
         assertTrue(json.getBoolean("plus_enabled"))
+        assertEquals("internal", json.getString("storage"))
+        assertTrue(snapshot.copy(onInternalStorage = false).encode().contains(",storage=external"))
         assertFalse(json.has("ha_url"))
         assertFalse(json.has("ha_token"))
     }

@@ -73,7 +73,7 @@ android {
             // Intentionally replaces the Play Store package. A side-by-side
             // accessibility service can register duplicate key listeners.
             applicationIdSuffix = ""
-            versionNameSuffix = "-mj.2"
+            versionNameSuffix = "-mj.3"
             signingConfig = signingConfigs.getByName("megajarvis")
             isDebuggable = false
             buildConfigField("boolean", "MEGAJARVIS_BUILD", "true")

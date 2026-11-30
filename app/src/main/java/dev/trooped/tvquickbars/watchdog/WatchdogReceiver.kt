@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Process
+import android.os.storage.StorageManager
 import android.util.Base64
 import androidx.core.content.ContextCompat
 import dev.trooped.tvquickbars.BuildConfig
@@ -103,6 +104,8 @@ class WatchdogReceiver : BroadcastReceiver() {
             configured = configured,
             recoveryRequested = recoveryRequested,
             plusEnabled = PlusStatusManager.isPlus.value,
+            // Shields set force_allow_on_external=1, which overrides the manifest's internal-only default.
+            onInternalStorage = context.applicationInfo.storageUuid == StorageManager.UUID_DEFAULT,
         )
     }
 

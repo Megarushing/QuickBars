@@ -17,6 +17,7 @@ data class WatchdogSnapshot(
     val configured: Boolean = false,
     val recoveryRequested: Boolean = false,
     val plusEnabled: Boolean = false,
+    val onInternalStorage: Boolean = true,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("protocol_version", protocolVersion)
@@ -32,6 +33,7 @@ data class WatchdogSnapshot(
         .put("configured", configured)
         .put("recovery_requested", recoveryRequested)
         .put("plus_enabled", plusEnabled)
+        .put("storage", storageWire())
 
     fun encode(): String = listOf(
         "QBWD:v$protocolVersion",
@@ -47,7 +49,10 @@ data class WatchdogSnapshot(
         "configured=${configured.asInt()}",
         "recovery=${recoveryRequested.asInt()}",
         "plus=${plusEnabled.asInt()}",
+        "storage=${storageWire()}",
     ).joinToString(",")
+
+    private fun storageWire(): String = if (onInternalStorage) "internal" else "external"
 
     private fun Boolean.asInt(): Int = if (this) 1 else 0
 
