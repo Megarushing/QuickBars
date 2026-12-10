@@ -457,9 +457,7 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
     override fun onServiceConnected() {
         super.onServiceConnected()
         connectCount++
-        Log.i(
-            KEY_TRACE_TAG,
-            "life=connected inst=${System.identityHashCode(this)} conn=$connectCount " +
+        traceKey("life=connected inst=${System.identityHashCode(this)} conn=$connectCount " +
                 "pid=${android.os.Process.myPid()} prev=${System.identityHashCode(serviceInstance)}"
         )
         isRunning = true
@@ -553,9 +551,7 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
     override fun onKeyEvent(event: KeyEvent?): Boolean {
         val handled = onKeyEventInner(event)
         if (event != null) {
-            Log.i(
-                KEY_TRACE_TAG,
-                "key=${event.keyCode} action=${event.action} down=${event.downTime} " +
+            traceKey("key=${event.keyCode} action=${event.action} down=${event.downTime} " +
                     "time=${event.eventTime} rep=${event.repeatCount} dev=${event.deviceId} " +
                     "flags=0x${Integer.toHexString(event.flags)} handled=$handled " +
                     "inst=${System.identityHashCode(this)} conn=$connectCount"
@@ -1874,7 +1870,7 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
      * Called when the service is being destroyed.
      */
     override fun onDestroy() {
-        Log.i(KEY_TRACE_TAG, "life=destroy inst=${System.identityHashCode(this)} conn=$connectCount")
+        traceKey("life=destroy inst=${System.identityHashCode(this)} conn=$connectCount")
         super.onDestroy()
         serviceInstance = null
         serviceScope.cancel()
@@ -1904,8 +1900,13 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
     override fun onUnbind(intent: Intent?): Boolean {
         isRunning = false
         Log.w("QuickBarService", "Service unbound (onUnbind)")
-        Log.i(KEY_TRACE_TAG, "life=unbind inst=${System.identityHashCode(this)} conn=$connectCount")
+        traceKey("life=unbind inst=${System.identityHashCode(this)} conn=$connectCount")
         return super.onUnbind(intent)
+    }
+
+    private fun traceKey(line: String) {
+        Log.i(KEY_TRACE_TAG, line)
+        dev.trooped.tvquickbars.watchdog.KeyTraceFile.append(this, line)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
