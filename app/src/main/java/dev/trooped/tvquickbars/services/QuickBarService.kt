@@ -384,6 +384,12 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
         @Volatile
         var isRunning = false
 
+        /** logcat tag for the key/lifecycle trace (double-key investigation, 2026-12-10). */
+        const val KEY_TRACE_TAG = "QBKEY"
+
+        /** onServiceConnected calls in this process; >1 = Android rebound without a new process. */
+        @Volatile var connectCount = 0
+
         const val ACTION_SHOW_CAMERA_PIP = "dev.trooped.tvquickbars.SHOW_CAMERA_PIP"
         const val EXTRA_CAMERA_SPEC = "CAMERA_SPEC"
 
@@ -450,6 +456,12 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
      */
     override fun onServiceConnected() {
         super.onServiceConnected()
+        connectCount++
+        Log.i(
+            KEY_TRACE_TAG,
+            "life=connected inst=${System.identityHashCode(this)} conn=$connectCount " +
+                "pid=${android.os.Process.myPid()} prev=${System.identityHashCode(serviceInstance)}"
+        )
         isRunning = true
         serviceInstance = this
 
@@ -539,6 +551,20 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
      * doublePressPendingKeyCode . remembers “first tap” while we wait to see if a second arrives.
      */
     override fun onKeyEvent(event: KeyEvent?): Boolean {
+        val handled = onKeyEventInner(event)
+        if (event != null) {
+            Log.i(
+                KEY_TRACE_TAG,
+                "key=${event.keyCode} action=${event.action} down=${event.downTime} " +
+                    "time=${event.eventTime} rep=${event.repeatCount} dev=${event.deviceId} " +
+                    "flags=0x${Integer.toHexString(event.flags)} handled=$handled " +
+                    "inst=${System.identityHashCode(this)} conn=$connectCount"
+            )
+        }
+        return handled
+    }
+
+    private fun onKeyEventInner(event: KeyEvent?): Boolean {
         // 0) Sanity
         val keyCodeRaw = event?.keyCode ?: return super.onKeyEvent(event)
         if (keyEventDeduplicator.shouldConsume(
@@ -1848,6 +1874,7 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
      * Called when the service is being destroyed.
      */
     override fun onDestroy() {
+        Log.i(KEY_TRACE_TAG, "life=destroy inst=${System.identityHashCode(this)} conn=$connectCount")
         super.onDestroy()
         serviceInstance = null
         serviceScope.cancel()
@@ -1877,6 +1904,7 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
     override fun onUnbind(intent: Intent?): Boolean {
         isRunning = false
         Log.w("QuickBarService", "Service unbound (onUnbind)")
+        Log.i(KEY_TRACE_TAG, "life=unbind inst=${System.identityHashCode(this)} conn=$connectCount")
         return super.onUnbind(intent)
     }
 

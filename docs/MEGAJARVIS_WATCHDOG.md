@@ -7,6 +7,7 @@ This fork retains the production package `dev.trooped.tvquickbars` and is intend
 ```bash
 export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
 export ANDROID_HOME="$ANDROID_SDK_ROOT"
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64   # default JDK 25 breaks the build ("25.0.5.1")
 ./gradlew --no-daemon --offline testDebugUnitTest assembleMegajarvis
 ```
 
