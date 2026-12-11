@@ -549,6 +549,12 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
      * doublePressPendingKeyCode . remembers “first tap” while we wait to see if a second arrives.
      */
     override fun onKeyEvent(event: KeyEvent?): Boolean {
+        // "in" line before any work: tells "key never arrived" apart from "arrived, then hung"
+        // (2026-12-11: connected 21:48:37, zero key lines for 60 s while the TV doubled presses).
+        if (event != null) {
+            traceKey("in key=${event.keyCode} action=${event.action} time=${event.eventTime} " +
+                    "lag=${android.os.SystemClock.uptimeMillis() - event.eventTime}ms conn=$connectCount")
+        }
         val handled = onKeyEventInner(event)
         if (event != null) {
             traceKey("key=${event.keyCode} action=${event.action} down=${event.downTime} " +
