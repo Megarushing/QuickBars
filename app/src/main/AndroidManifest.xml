@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Netflix-button bridge (docs/NETFLIX_KEY_BRIDGE.md): only our own signed bridge may send keys. -->
+    <permission
+        android:name="dev.trooped.tvquickbars.permission.REMOTE_KEY"
+        android:protectionLevel="signature" />
+
     <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -161,6 +166,7 @@
     </application>
 
     <queries>
+        <package android:name="com.netflix.ninja" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

@@ -1,0 +1,4 @@
+#Wed Dec 16 20:18:23 WET 2026
+base.0=/home/megarushing/personal/QuickBars/netflixkeybridge/build/intermediates/dex/megajarvis/mergeDexMegajarvis/classes.dex
+path.0=classes.dex
+renamed.0=classes.dex

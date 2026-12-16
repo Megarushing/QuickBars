@@ -1,0 +1,59 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:2:1-24:12
+INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:2:1-24:12
+INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:2:1-24:12
+INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:2:1-24:12
+	package
+		INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:2:11-69
+uses-permission#dev.trooped.tvquickbars.permission.REMOTE_KEY
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:4:5-85
+	android:name
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:4:22-82
+queries
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:6:5-8:15
+package#dev.trooped.tvquickbars
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:7:9-59
+	android:name
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:7:18-56
+uses-feature#android.software.leanback
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:10:5-87
+	android:required
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:10:60-84
+	android:name
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:10:19-59
+application
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:12:5-23:19
+INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:12:5-23:19
+	android:extractNativeLibs
+		INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml
+	android:label
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:13:9-46
+	android:allowBackup
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:14:9-36
+receiver#dev.megajarvis.netflixkeybridge.NetflixKeyReceiver
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:16:9-22:20
+	android:exported
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:18:13-36
+	android:name
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:17:13-47
+intent-filter#action:name:com.netflix.ninja.intent.action.NETFLIX_KEY
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:19:13-21:29
+action#com.netflix.ninja.intent.action.NETFLIX_KEY
+ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:20:17-86
+	android:name
+		ADDED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml:20:25-83
+uses-sdk
+INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml
+INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/AndroidManifest.xml

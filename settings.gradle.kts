@@ -21,4 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "HAQuickBars"
 include(":app")
+include(":netflixkeybridge")
  

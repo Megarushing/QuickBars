@@ -1,0 +1,31 @@
+<variant
+    name="megajarvis"
+    package="dev.megajarvis.netflixkeybridge"
+    minSdkVersion="28"
+    targetSdkVersion="35"
+    mergedManifest="build/intermediates/merged_manifest/megajarvis/processMegajarvisMainManifest/AndroidManifest.xml"
+    proguardFiles="build/intermediates/default_proguard_files/global/proguard-android.txt-8.13.1"
+    partialResultsDir="build/intermediates/lint_vital_partial_results/megajarvis/lintVitalAnalyzeMegajarvis/out"
+    desugaredMethodsFiles="/home/megarushing/.gradle/caches/8.13/transforms/a4afb38ad088ece983b31c7c8c04ba6d/transformed/D8BackportedDesugaredMethods.txt">
+  <buildFeatures
+      namespacing="REQUIRED"/>
+  <sourceProviders>
+    <sourceProvider
+        manifests="src/main/AndroidManifest.xml"
+        javaDirectories="src/main/java:src/megajarvis/java:src/main/kotlin:src/megajarvis/kotlin"
+        resDirectories="src/main/res:src/megajarvis/res"
+        assetsDirectories="src/main/assets:src/megajarvis/assets"/>
+  </sourceProviders>
+  <testSourceProviders>
+  </testSourceProviders>
+  <testFixturesSourceProviders>
+  </testFixturesSourceProviders>
+  <artifact
+      classOutputs="build/intermediates/javac/megajarvis/compileMegajarvisJavaWithJavac/classes:build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/megajarvis/processMegajarvisResources/R.jar"
+      type="MAIN"
+      applicationId="com.netflix.ninja"
+      generatedSourceFolders="build/generated/ap_generated_sources/megajarvis/out"
+      generatedResourceFolders="build/generated/res/resValues/megajarvis"
+      desugaredMethodsFiles="/home/megarushing/.gradle/caches/8.13/transforms/a4afb38ad088ece983b31c7c8c04ba6d/transformed/D8BackportedDesugaredMethods.txt">
+  </artifact>
+</variant>

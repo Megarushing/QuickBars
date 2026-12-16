@@ -1,0 +1,8 @@
+dev.megajarvis.netflixkeybridge-pngs-0 /home/megarushing/personal/QuickBars/netflixkeybridge/build/generated/res/pngs/debug
+dev.megajarvis.netflixkeybridge-resValues-1 /home/megarushing/personal/QuickBars/netflixkeybridge/build/generated/res/resValues/debug
+dev.megajarvis.netflixkeybridge-updated_navigation_xml-2 /home/megarushing/personal/QuickBars/netflixkeybridge/build/generated/updated_navigation_xml/debug
+dev.megajarvis.netflixkeybridge-packageDebugResources-3 /home/megarushing/personal/QuickBars/netflixkeybridge/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+dev.megajarvis.netflixkeybridge-packageDebugResources-4 /home/megarushing/personal/QuickBars/netflixkeybridge/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+dev.megajarvis.netflixkeybridge-debug-5 /home/megarushing/personal/QuickBars/netflixkeybridge/build/intermediates/merged_res/debug/mergeDebugResources
+dev.megajarvis.netflixkeybridge-debug-6 /home/megarushing/personal/QuickBars/netflixkeybridge/src/debug/res
+dev.megajarvis.netflixkeybridge-main-7 /home/megarushing/personal/QuickBars/netflixkeybridge/src/main/res

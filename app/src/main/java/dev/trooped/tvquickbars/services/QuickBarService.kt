@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
+import dev.trooped.tvquickbars.watchdog.RemoteKeyBridge
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import dev.trooped.tvquickbars.R
 import dev.trooped.tvquickbars.background.BackgroundHaConnectionManager
@@ -155,6 +156,7 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
 
     /** The current overlay root view (ComposeView) if visible, otherwise null. */
     private var overlayView: View? = null
+        set(value) { field = value; updateKeyFilter() }
 
     /** The active HA client (background or on-demand) used by the QuickBar. */
     private var haClient: HomeAssistantClient? = null
@@ -167,6 +169,29 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
 
     /** When true, we intercept the next key to bind it in settings instead of running actions. */
     private var isInCaptureMode = false
+        set(value) { field = value; updateKeyFilter() }
+
+    /** uptimeMillis of the last real onKeyEvent DOWN per key (bridge de-duplication). */
+    private val lastRealKeyDown = mutableMapOf<Int, Long>()
+
+    /** Netflix-button bridge: the Shield's Netflix key, passed on by the com.netflix.ninja bridge app. */
+    private val remoteKeyReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != RemoteKeyBridge.ACTION_REMOTE_KEY) return
+            val keyCode = intent.getIntExtra(RemoteKeyBridge.EXTRA_KEY_CODE, -1)
+            if (keyCode <= 0) return
+            val now = android.os.SystemClock.uptimeMillis()
+            if (RemoteKeyBridge.isDuplicateOfRealPress(lastRealKeyDown[keyCode], now)) {
+                traceKey("bridge key=$keyCode dup-of-real-press ignored")
+                return
+            }
+            traceKey("bridge key=$keyCode overlay=${overlayView != null}")
+            // One press = DOWN + UP: reuses the single/double/close logic of onKeyEventInner.
+            onKeyEventInner(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+            onKeyEventInner(KeyEvent(now, now + 1, KeyEvent.ACTION_UP, keyCode, 0))
+        }
+    }
+    private var remoteKeyReceiverRegistered = false
 
     /** Tracks the key code pressed during capture so we complete on the matching ACTION_UP. */
     private var capturedKeyDownCode = -1
@@ -532,6 +557,42 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
         )
 
         failsafeKeyHoldEnabled = isTriggerKeysEnabled()
+
+        if (!remoteKeyReceiverRegistered) {
+            ContextCompat.registerReceiver(
+                this,
+                remoteKeyReceiver,
+                IntentFilter(RemoteKeyBridge.ACTION_REMOTE_KEY),
+                RemoteKeyBridge.PERMISSION,
+                null,
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            remoteKeyReceiverRegistered = true
+        }
+        updateKeyFilter()
+    }
+
+    private fun isBridgeInstalled(): Boolean = try {
+        packageManager.checkSignatures(packageName, RemoteKeyBridge.BRIDGE_PACKAGE) ==
+            android.content.pm.PackageManager.SIGNATURE_MATCH
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** Request key filtering only while needed when the bridge delivers the hotkey (see RemoteKeyBridge). */
+    private fun updateKeyFilter() {
+        val info = try { serviceInfo } catch (_: Throwable) { null } ?: return
+        val want = RemoteKeyBridge.wantKeyFilter(isBridgeInstalled(), overlayView != null, isInCaptureMode)
+        val flag = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+        val has = (info.flags and flag) != 0
+        if (want == has) return
+        info.flags = if (want) info.flags or flag else info.flags and flag.inv()
+        try {
+            serviceInfo = info
+            traceKey("filter=${if (want) "on" else "off"} overlay=${overlayView != null} capture=$isInCaptureMode")
+        } catch (t: Throwable) {
+            Log.e("QuickBarService", "setServiceInfo failed", t)
+        }
     }
 
 
@@ -554,6 +615,9 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
         if (event != null) {
             traceKey("in key=${event.keyCode} action=${event.action} time=${event.eventTime} " +
                     "lag=${android.os.SystemClock.uptimeMillis() - event.eventTime}ms conn=$connectCount")
+        }
+        if (event != null && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            lastRealKeyDown[event.keyCode] = android.os.SystemClock.uptimeMillis()
         }
         val handled = onKeyEventInner(event)
         if (event != null) {
@@ -1886,6 +1950,10 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
 
         try {
             LocalBroadcastManager.getInstance(this).unregisterReceiver(entityActionReceiver)
+            if (remoteKeyReceiverRegistered) {
+                unregisterReceiver(remoteKeyReceiver)
+                remoteKeyReceiverRegistered = false
+            }
         } catch (e: Exception) {
             Log.e("QuickBarService", "Error unregistering entity action receiver", e)
         }

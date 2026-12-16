@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="dev.trooped.tvquickbars.permission.REMOTE_KEY" />
+
+    <queries>
+        <package android:name="dev.trooped.tvquickbars" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+
+    <application
+        android:label="QuickBars Netflix key"
+        android:allowBackup="false">
+        <!-- Sent by the Shield (NvShieldTech NvNetflix) on each Netflix-button press. -->
+        <receiver
+            android:name=".NetflixKeyReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.netflix.ninja.intent.action.NETFLIX_KEY" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
