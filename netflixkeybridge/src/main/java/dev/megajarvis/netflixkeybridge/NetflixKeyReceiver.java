@@ -17,7 +17,7 @@ public class NetflixKeyReceiver extends BroadcastReceiver {
         Intent out = new Intent(ACTION_REMOTE_KEY)
                 .setPackage(QUICKBARS)
                 .putExtra("keyCode", KEYCODE_BUTTON_12)
-                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND | Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
         context.sendBroadcast(out);
     }
 }

@@ -10,6 +10,9 @@
     <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Optional, granted once over adb: lets RemoteKeyReceiver relist a dead accessibility service. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -140,6 +143,16 @@
                 <action android:name="dev.trooped.tvquickbars.action.WATCHDOG_RECOVER" />
                 <action android:name="dev.trooped.tvquickbars.action.WATCHDOG_CONFIGURE" />
                 <action android:name="dev.trooped.tvquickbars.action.WATCHDOG_IMPORT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Netflix-button bridge: wakes the app even when the accessibility service is down. -->
+        <receiver
+            android:name=".watchdog.RemoteKeyReceiver"
+            android:exported="true"
+            android:permission="dev.trooped.tvquickbars.permission.REMOTE_KEY">
+            <intent-filter>
+                <action android:name="dev.trooped.tvquickbars.ACTION_REMOTE_KEY" />
             </intent-filter>
         </receiver>
 

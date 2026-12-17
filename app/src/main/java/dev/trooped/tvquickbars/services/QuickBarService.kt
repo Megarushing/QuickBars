@@ -174,24 +174,21 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
     /** uptimeMillis of the last real onKeyEvent DOWN per key (bridge de-duplication). */
     private val lastRealKeyDown = mutableMapOf<Int, Long>()
 
-    /** Netflix-button bridge: the Shield's Netflix key, passed on by the com.netflix.ninja bridge app. */
-    private val remoteKeyReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != RemoteKeyBridge.ACTION_REMOTE_KEY) return
-            val keyCode = intent.getIntExtra(RemoteKeyBridge.EXTRA_KEY_CODE, -1)
-            if (keyCode <= 0) return
-            val now = android.os.SystemClock.uptimeMillis()
-            if (RemoteKeyBridge.isDuplicateOfRealPress(lastRealKeyDown[keyCode], now)) {
-                traceKey("bridge key=$keyCode dup-of-real-press ignored")
-                return
-            }
-            traceKey("bridge key=$keyCode overlay=${overlayView != null}")
-            // One press = DOWN + UP: reuses the single/double/close logic of onKeyEventInner.
-            onKeyEventInner(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
-            onKeyEventInner(KeyEvent(now, now + 1, KeyEvent.ACTION_UP, keyCode, 0))
+    /**
+     * Netflix-button bridge: the Shield's Netflix key, passed on by the com.netflix.ninja bridge app
+     * through the manifest RemoteKeyReceiver (which also wakes the app when the service is down).
+     */
+    fun handleBridgeKey(keyCode: Int) = runOnMain {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (RemoteKeyBridge.isDuplicateOfRealPress(lastRealKeyDown[keyCode], now)) {
+            traceKey("bridge key=$keyCode dup-of-real-press ignored")
+            return@runOnMain
         }
+        traceKey("bridge key=$keyCode overlay=${overlayView != null}")
+        // One press = DOWN + UP: reuses the single/double/close logic of onKeyEventInner.
+        onKeyEventInner(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+        onKeyEventInner(KeyEvent(now, now + 1, KeyEvent.ACTION_UP, keyCode, 0))
     }
-    private var remoteKeyReceiverRegistered = false
 
     /** Tracks the key code pressed during capture so we complete on the matching ACTION_UP. */
     private var capturedKeyDownCode = -1
@@ -426,6 +423,12 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
 
         // reference to running service (set in onServiceConnected / cleared onDestroy)
         @Volatile internal var serviceInstance: QuickBarService? = null
+
+        /** Netflix press (keyCode, elapsedRealtime) saved by RemoteKeyReceiver while the service was down. */
+        @Volatile internal var pendingBridgeKey: Pair<Int, Long>? = null
+
+        /** Let the bars finish loading after connect before replaying a saved press. */
+        private const val PENDING_REPLAY_DELAY_MS = 500L
     }
 
     /**
@@ -558,18 +561,16 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
 
         failsafeKeyHoldEnabled = isTriggerKeysEnabled()
 
-        if (!remoteKeyReceiverRegistered) {
-            ContextCompat.registerReceiver(
-                this,
-                remoteKeyReceiver,
-                IntentFilter(RemoteKeyBridge.ACTION_REMOTE_KEY),
-                RemoteKeyBridge.PERMISSION,
-                null,
-                ContextCompat.RECEIVER_EXPORTED
-            )
-            remoteKeyReceiverRegistered = true
-        }
         updateKeyFilter()
+
+        // A Netflix press that arrived while the service was down (RemoteKeyReceiver saved it).
+        val pending = pendingBridgeKey
+        pendingBridgeKey = null
+        if (pending != null &&
+            RemoteKeyBridge.isPendingFresh(pending.second, android.os.SystemClock.elapsedRealtime())) {
+            traceKey("bridge key=${pending.first} replay after connect")
+            mainHandler.postDelayed({ handleBridgeKey(pending.first) }, PENDING_REPLAY_DELAY_MS)
+        }
     }
 
     private fun isBridgeInstalled(): Boolean = try {
@@ -1950,10 +1951,6 @@ class QuickBarService : AccessibilityService(), HomeAssistantListener {
 
         try {
             LocalBroadcastManager.getInstance(this).unregisterReceiver(entityActionReceiver)
-            if (remoteKeyReceiverRegistered) {
-                unregisterReceiver(remoteKeyReceiver)
-                remoteKeyReceiverRegistered = false
-            }
         } catch (e: Exception) {
             Log.e("QuickBarService", "Error unregistering entity action receiver", e)
         }

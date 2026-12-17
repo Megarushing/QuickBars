@@ -22,6 +22,24 @@ object RemoteKeyBridge {
     fun wantKeyFilter(bridgeInstalled: Boolean, overlayOpen: Boolean, capturing: Boolean): Boolean =
         !bridgeInstalled || overlayOpen || capturing
 
+    /** A press saved while the service was down opens the bar on connect only if this fresh. */
+    const val PENDING_MAX_AGE_MS = 15_000L
+
+    /** Wait this long for Android to rebind the service by itself before relisting it. */
+    const val REBIND_WAIT_MS = 2_000L
+
+    fun isPendingFresh(pendingElapsed: Long?, nowElapsed: Long): Boolean =
+        pendingElapsed != null && nowElapsed - pendingElapsed in 0..PENDING_MAX_AGE_MS
+
+    /** enabled_accessibility_services without [component] (case-insensitive, keeps the others). */
+    fun withoutService(list: String?, component: String): String =
+        (list ?: "").split(':').filter { it.isNotBlank() && !it.equals(component, ignoreCase = true) }
+            .joinToString(":")
+
+    /** enabled_accessibility_services with [component] appended once. */
+    fun withService(list: String?, component: String): String =
+        (withoutService(list, component).split(':').filter { it.isNotBlank() } + component).joinToString(":")
+
     fun isDuplicateOfRealPress(lastRealDownUptime: Long?, nowUptime: Long): Boolean =
         lastRealDownUptime != null && nowUptime - lastRealDownUptime in 0..DUPLICATE_WINDOW_MS
 }

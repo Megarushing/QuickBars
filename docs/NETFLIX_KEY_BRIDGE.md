@@ -22,16 +22,27 @@ Keys skip QuickBars unless it needs them:
 - With the bridge installed and signed with the same key, the service requests key filtering only
   while a bar is open or a key is being captured (`RemoteKeyBridge.wantKeyFilter`). Without the
   bridge nothing changes. QBKEY trace lines: `filter=on|off`, `bridge key=199`.
+- The press arrives at the manifest receiver `watchdog/RemoteKeyReceiver`, so Android starts
+  QuickBars for it even when the app is not running. Service up: toggle at once. Service down:
+  the press is saved (`bridge key=199 service-down saved`) and replayed when the service connects
+  (`replay after connect`, max 15 s old). If the service is still down after 2 s, the receiver
+  relists it in `enabled_accessibility_services` (`bridge relist done`). Relist needs
+  `WRITE_SECURE_SETTINGS`, granted once over adb; without it the press only waits for a normal rebind.
 
 ## Install (per Shield)
 QuickBars MJ first (it defines the permission), then: `pm uninstall com.netflix.ninja` (living
 had the real app), `adb install netflixkeybridge/build/outputs/apk/megajarvis/netflixkeybridge-megajarvis.apk`,
+`pm grant dev.trooped.tvquickbars android.permission.WRITE_SECURE_SETTINGS`,
 then relist the accessibility service. Check: `dumpsys input` current block `InputFilterEnabled: false`
 with no bar open.
 
 ## Limits
 - Hold gestures on the Netflix button are gone (the Shield sends only the press).
-- NvNetflix registers key 199 with mask 24: a uhid joystick `BUTTON_12` does not trigger it; only the
-  real remote does. Test the chain with
+- NvNetflix accepts key 199 only from a device with vid 0955 pid 7217 (`isFriday`), policy 24
+  (provisioned + accessory). Test the chain with
   `am broadcast -a com.netflix.ninja.intent.action.NETFLIX_KEY -p com.netflix.ninja -f 0x20`.
 - While a bar is open, keys still go through QuickBars (old path).
+- The relist cannot clear a service stuck in "Binding": that also needs a force-stop, which only
+  the shell or system can do.
+- Fake-remote test (uhid vid 0955 pid 7217, consumer usage 0x1b8 -> key 199, 2026-12-16) reached
+  WindowManager but did not fire NvNetflix; cause unknown. Only a real remote press is a valid test.
